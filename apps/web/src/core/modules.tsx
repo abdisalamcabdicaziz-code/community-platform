@@ -1,17 +1,19 @@
-import React from 'react';
+import type { ReactNode } from "react";
 
 export interface PlatformModule {
   id: string;
-  name: string;
+  label: string;
   path: string;
-  enabled: boolean;
-  icon?: React.ReactNode;
+  element: ReactNode;
 }
 
-export const REGISTERED_MODULES: PlatformModule[] = [];
+// Modules add themselves here from Week 6, e.g.
+// import { eventsModule } from "../modules/events";
+const allModules: PlatformModule[] = [];
 
-export function getEnabledModules(
-  modules: PlatformModule[] = REGISTERED_MODULES
-): PlatformModule[] {
-  return modules.filter((mod) => mod.enabled);
-}
+const flags = (import.meta.env.VITE_ENABLED_MODULES ?? "")
+  .split(",")
+  .map((s: string) => s.trim())
+  .filter(Boolean);
+
+export const enabledModules = allModules.filter((m) => flags.includes(m.id));
