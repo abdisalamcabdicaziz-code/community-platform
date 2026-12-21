@@ -1,19 +1,51 @@
-const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+let accessToken: string | null = localStorage.getItem("token");
+let refreshing: Promise<boolean> | null = null;
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = localStorage.getItem("token");
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `Request failed: ${res.status}`);
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+  if (token) localStorage.setItem("token", token);
+  else localStorage.removeItem("token");
+}
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
   }
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+}
+
+function refresh(): Promise<boolean> {
+  refreshing ??= fetch("/api/auth/refresh", { method: "POST" })
+    .then(async (res) => {
+      if (!res.ok) return false;
+      const data = await res.json();
+      setAccessToken(data.accessToken ?? null);
+      return Boolean(data.accessToken);
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const send = () =>
+    fetch(`/api${path}`, {
+      ...init,
+      headers: {
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...init.headers,
+      },
+    });
+
+  let res = await send();
+  if (res.status === 401 && accessToken && (await refresh())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const msg = Array.isArray(body?.message) ? body.message.join(", ") : body?.message;
+    throw new ApiError(res.status, msg ?? `Request failed (${res.status})`);
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }

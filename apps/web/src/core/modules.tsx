@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EventsPage } from "../modules/events/EventsPage";
+import { eventsModule } from "../modules/events";
 import { NotificationsPage } from "../modules/notifications/NotificationsPage";
 
 export interface PlatformModule {
@@ -10,7 +10,7 @@ export interface PlatformModule {
 }
 
 const allModules: PlatformModule[] = [
-  { id: "events", label: "Events", path: "/events", element: <EventsPage /> },
+  eventsModule,
   {
     id: "notifications",
     label: "Notifications",
