@@ -1,0 +1,7 @@
+{
+  "name": "web",
+  "private": true,
+  "scripts": {
+    "build": "echo \"Add vite and react dependencies to run build\""
+  }
+}

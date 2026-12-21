@@ -1,0 +1,7 @@
+{
+  "name": "api",
+  "private": true,
+  "scripts": {
+    "test": "node --experimental-strip-types -e 'console.log(\"Add jest or ts-jest to execute module-contract.spec.ts\")'"
+  }
+}
