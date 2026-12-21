@@ -4,8 +4,8 @@ export const PlatformEvents = {
 } as const;
 
 export interface MembershipJoinedPayload {
-  userId: string;
   communityId: string;
-  communityName?: string;
-  displayName?: string;
+  communityName: string;
+  userId: string;
+  displayName: string;
 }
