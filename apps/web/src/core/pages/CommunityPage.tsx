@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { ApiError, apiFetch } from "../api";
 import type { Community } from "../components/CommunityCard";
 
 export function CommunityPage() {
@@ -14,19 +15,17 @@ export function CommunityPage() {
     setError(null);
     setNotFound(false);
 
-    fetch(`/api/communities/${id}`)
-      .then((res) => {
-        if (res.status === 404) {
-          setNotFound(true);
-          return null;
-        }
-        if (!res.ok) throw new Error(`Could not load community (${res.status})`);
-        return res.json();
-      })
+    apiFetch<Community>(`/communities/${id}`)
       .then((data) => {
-        if (data) setCommunity(data);
+        setCommunity(data);
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFound(true);
+          return;
+        }
+        setError(err instanceof ApiError ? err.message : "Could not load community");
+      })
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -34,20 +33,19 @@ export function CommunityPage() {
   if (notFound) {
     return (
       <section>
-        <p>This community doesn't exist</p>
+        <p>Community not found.</p>
         <Link to="/communities">Back to communities</Link>
       </section>
     );
   }
-  if (error) return <p className="error">{error}</p>;
+  if (error) return <p>{error}</p>;
   if (!community) return null;
 
   return (
-    <article>
+    <section>
       <h1>{community.name}</h1>
-      <span className="tag">{community.type}</span>
-      <p>{community.description || "No description yet."}</p>
+      {community.description && <p>{community.description}</p>}
       <Link to="/communities">Back to communities</Link>
-    </article>
+    </section>
   );
 }

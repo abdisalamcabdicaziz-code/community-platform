@@ -1,26 +1,26 @@
 import { useEffect, useState } from "react";
+import { ApiError, apiFetch } from "../api";
 import { CommunityCard, type Community } from "../components/CommunityCard";
 
 export function CommunitiesPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
-  const [input, setInput] = useState("");     // what's typed
-  const [query, setQuery] = useState("");     // what was searched
+  const [input, setInput] = useState("");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    const url = query ? `/api/communities?search=${encodeURIComponent(query)}` : "/api/communities";
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Could not load communities (${res.status})`);
-        return res.json();
-      })
+    const path = query ? `/communities?search=${encodeURIComponent(query)}` : "/communities";
+    apiFetch<Community[]>(path)
       .then(setCommunities)
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        const msg = err instanceof ApiError ? err.message : "Could not load communities";
+        setError(msg);
+      })
       .finally(() => setLoading(false));
-  }, [query]);                                   // run again whenever query changes
+  }, [query]);
 
   return (
     <section>
@@ -35,13 +35,16 @@ export function CommunitiesPage() {
         <button type="submit">Search</button>
       </form>
       {loading && <p>Loading communities...</p>}
-      {error && <p className="error">{error}</p>}
-      {!loading && !error && communities.length === 0 && (
-        <p>No communities found. Try another search.</p>
+      {error && <p>{error}</p>}
+      {!loading && !error && (
+        <ul>
+          {communities.map((c) => (
+            <li key={c._id ?? c.id ?? c.name}>
+              <CommunityCard community={c} />
+            </li>
+          ))}
+        </ul>
       )}
-      <div className="grid">
-        {communities.map((c) => <CommunityCard key={c._id} community={c} />)}
-      </div>
     </section>
   );
 }
