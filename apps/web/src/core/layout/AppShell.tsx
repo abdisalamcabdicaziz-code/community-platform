@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { NotificationBell } from "../components/NotificationBell";
 import { enabledModules } from "../modules";
 
 export function AppShell() {
@@ -12,6 +13,7 @@ export function AppShell() {
             <NavLink key={m.id} to={m.path}>{m.label}</NavLink>
           ))}
         </nav>
+        <NotificationBell />
       </header>
       <main className="content">
         <Outlet />
