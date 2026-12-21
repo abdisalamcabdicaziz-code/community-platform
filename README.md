@@ -1,14 +1,20 @@
 # Community Platform
 
-App Shell and Communities Directory built with React, TypeScript, and React Router.
+Full-stack monorepo with React, TypeScript, and React Router (`apps/web`) and NestJS/Mongoose (`apps/api`), configured with npm workspaces.
 
 ## Project Structure
 
-- `apps/web/src/core/layout/AppShell.tsx` — Main application layout with header, navigation (including enabled modules), and `<Outlet />`.
-- `apps/web/src/core/modules.tsx` — `PlatformModule` interface and feature-flag filter (`getEnabledModules`).
-- `apps/web/src/core/components/CommunityCard.tsx` — Card component displaying community details.
-- `apps/web/src/core/pages/CommunitiesPage.tsx` — Searchable directory of communities.
-- `apps/web/src/core/pages/CommunityPage.tsx` — Single community detail view reading `:id`.
-- `apps/web/src/core/pages/NotFoundPage.tsx` — 404 fallback page.
-- `apps/web/src/modules/` — Reserved directory for future feature modules.
-- `apps/web/src/App.tsx` — Application route configuration.
+- `package.json` — Root workspace configuration (`apps/api`, `apps/web`).
+- `apps/api/src/core/notifications/` — Notifications schema, service, controller, module, and `membership.joined` listener.
+- `apps/api/src/modules/events/` — Events module with manifest, schemas, DTOs, service, controller, and conditional registration.
+- `apps/web/src/core/api.ts` — Shared `apiFetch` client with `ApiError`, token storage, and refresh retry.
+- `apps/web/src/core/auth/RequireAuth.tsx` — Route guard for authenticated pages.
+- `apps/web/src/core/components/NotificationBell.tsx` — Header notification bell with 30s visibility-aware polling.
+- `apps/web/src/core/layout/AppShell.tsx` — Main application layout and navigation shell.
+- `apps/web/src/core/modules.tsx` — Module registry and feature-flag filtering (`VITE_ENABLED_MODULES`).
+- `apps/web/src/modules/events/` — Events list, detail/RSVP, create form, and routes.
+- `apps/web/src/core/pages/` — Core pages (`CommunitiesPage.tsx`, `CommunityPage.tsx`, `NotFoundPage.tsx`).
+
+## Commands
+
+- Run workspace tests: `npm test -w apps/api`
